@@ -14,6 +14,24 @@ The help desk gives students three steps to report a problem to the lab assistan
 
 ![Edge shows File not found and the Network panel records a 404 for missing.html](evidence/http-404.webp)
 
+## Device records
+
+I kept the original CSV and cleaned a copy. I removed the extra spaces around D202’s device type, kept the space in `Lab A`, used lowercase headers and standardized capitalization so matching values group together. Both D203 entries described the same printer in Lab A. I kept the row marked `Repair` and removed the one with a blank status. The seven source rows now represent six unique devices with no missing statuses.
+
+I imported the cleaned CSV into the SQLite table `devices`. The Browse Data view showed six rows and four columns.
+
+## SQL results
+
+The three queries in `queries.sql` returned these results:
+
+| Staff question | Verified result |
+| --- | --- |
+| Which devices need repair? | D203 (printer, Lab A) and D206 (desktop, Bilal) |
+| Who has an active laptop? | D201 (Ali) and D204 (Hina) |
+| How many devices have each status? | Active 3, Repair 2, Spare 1 |
+
+Result screenshots: [Query 1](evidence/query1-results.png), [Query 2](evidence/query2-results.png), [Query 3](evidence/query3-results.png).
+
 ## Troubleshooting
 
-Windows could not find Python when I tried `python`, and PowerShell did not recognize `py`. I later confirmed that the page loaded at `localhost:8000`. Next time, I would check `python --version` before starting the server.
+DB Browser disabled the CSV import option because no database was open. I opened a blank `campus_help_desk.db`, imported `devices_clean.csv` and checked that all six rows appeared under the four correct headings. The imported table name also contained a leading space and a final period. I checked its exact name with `SELECT quote(name) FROM sqlite_master WHERE type = 'table';`, renamed it to `devices`, and successfully ran all three queries. Next time I would check the database name and table name before importing.
