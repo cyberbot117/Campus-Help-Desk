@@ -30,8 +30,27 @@ The three queries in `queries.sql` returned these results:
 | Who has an active laptop? | D201 (Ali) and D204 (Hina) |
 | How many devices have each status? | Active 3, Repair 2, Spare 1 |
 
-Result screenshots: [Query 1](evidence/query1-results.png), [Query 2](evidence/query2-results.png), [Query 3](evidence/query3-results.png).
+
+## Backup estimator
+
+I used 1 GB = 1024 MB and calculated seconds as total MB × 8 ÷ Mbps. My feature warns when a backup fits but leaves less than 10% free.
+
+| Input at 20 Mbps | Prediction | Actual result |
+|---|---|---|
+| 200 + 300 + 500 MB, 2 GB | 1000 MB, 400 s, fits | 1000 MB, 400 s, fits |
+| 0 files → 2, −100 → 500 MB plus 700 MB, 1 GB, speed 0 → 20 | Reject all three invalid entries, then 1200 MB, 480 s, insufficient space | Three retries, 1200 MB, 480 s, insufficient space |
+| 500 + 450 MB, 1 GB | 950 MB, 380 s, fits with warning | 950 MB, 380 s, 74 MB free (7.23%), warning shown |
+
+## Cloud and VM plan
+
+Keep the live SQLite file locally for offline work. Close it before uploading dated backups to Google Drive. Drive and GitHub are SaaS because the providers maintain the applications. Test Linux tools in a local Ubuntu VM with a snapshot for rollback. A rented VM managed by the lab would be IaaS. In Lab 14 I shared a fictional report with one Viewer, then removed that account and checked that only the owner remained.
+
+| Risk | Control |
+|---|---|
+| Unintended access | Restrict sharing to named viewers. |
+| Corrupt backup | Retain dated copies. |
+| Test tools change host files | Disable shared folders in the VM. |
 
 ## Troubleshooting
 
-DB Browser disabled the CSV import option because no database was open. I opened a blank `campus_help_desk.db`, imported `devices_clean.csv` and checked that all six rows appeared under the four correct headings. The imported table name also contained a leading space and a final period. I checked its exact name with `SELECT quote(name) FROM sqlite_master WHERE type = 'table';`, renamed it to `devices`, and successfully ran all three queries. Next time I would check the database name and table name before importing.
+SQLite could not find the imported table because its name contained a leading space and a final period. I used `quote(name)` in `sqlite_master` to reveal both, renamed the table to `devices` and ran all three queries. Next time I would verify the table name in the import dialog.
